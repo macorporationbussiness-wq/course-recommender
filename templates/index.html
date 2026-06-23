@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="recommendation-page">
+    <!-- Hero Section -->
+    <section class="hero-banner">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-icon">
+                <i class="fas fa-magic"></i>
+            </div>
+            <h1>Find Your Perfect Course</h1>
+            <p>Let our AI-powered recommendation engine guide you to the right learning path</p>
+        </div>
+    </section>
+
+    <!-- Form Section -->
+    <section class="form-wrapper">
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Course Recommendation Form</h2>
+                <p>Answer a few questions about yourself and get personalized recommendations</p>
+            </div>
+
+            {% if error %}
+            <div class="error-alert">
+                <i class="fas fa-exclamation-circle"></i>
+                <div>
+                    <strong>Oops!</strong>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <form id="recommendation-form" action="{{ url_for('predict') }}" method="POST" class="modern-form">
+                <!-- Step Indicators -->
+                <div class="form-steps">
+                    <div class="step-indicator active" data-step="1">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Your Profile</div>
+                    </div>
+                    <div class="step-indicator" data-step="2">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Preferences</div>
+                    </div>
+                    <div class="step-indicator" data-step="3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Learning Style</div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Your Profile -->
+                <div class="form-step active" data-step="1">
+                    <div class="step-content">
+                        <h3>
+                            <i class="fas fa-user-circle"></i>
+                            Tell us about yourself
+                        </h3>
+
+                        <div class="form-group">
+                            <label for="interests">
+                                <span class="label-text">What are your interests?</span>
+                                <span class="label-hint">Choose your primary area of interest</span>
+                            </label>
+                            <select id="interests" name="interests" required class="form-control">
+                                <option value="">Select your interest...</option>
+                                {% for interest in interests %}
+                                <option value="{{ interest }}">{{ interest }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-icon">
+                                <i class="fas fa-heart"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">
+                                <span class="label-text">What category interests you most?</span>
+                                <span class="label-hint">Select a learning category</span>
+                            </label>
+                            <select id="category" name="category" required class="form-control">
+                                <option value="">Select a category...</option>
+                                {% for category in categories %}
+                                <option value="{{ category }}">{{ category }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-icon">
+                                <i class="fas fa-list"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Preferences -->
+                <div class="form-step" data-step="2">
+                    <div class="step-content">
+                        <h3>
+                            <i class="fas fa-sliders-h"></i>
+                            Your Learning Preferences
+                        </h3>
+
+                        <div class="form-group">
+                            <label for="preferred_difficulty">
+                                <span class="label-text">What difficulty level do you prefer?</span>
+                                <span class="label-hint">Choose based on your comfort level</span>
+                            </label>
+                            <select id="preferred_difficulty" name="preferred_difficulty" required class="form-control">
+                                <option value="">Select difficulty level...</option>
+                                {% for difficulty in difficulties %}
+                                <option value="{{ difficulty }}">{{ difficulty }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="past_experience">
+                                <span class="label-text">What's your past experience level?</span>
+                                <span class="label-hint">Select your current expertise</span>
+                            </label>
+                            <select id="past_experience" name="past_experience" required class="form-control">
+                                <option value="">Select experience level...</option>
+                                {% for experience in experiences %}
+                                <option value="{{ experience }}">{{ experience }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Learning Style -->
+                <div class="form-step" data-step="3">
+                    <div class="step-content">
+                        <h3>
+                            <i class="fas fa-language"></i>
+                            Language Preference
+                        </h3>
+
+                        <div class="form-group">
+                            <label for="preferred_language">
+                                <span class="label-text">Which language do you prefer?</span>
+                                <span class="label-hint">Select your preferred instruction language</span>
+                            </label>
+                            <select id="preferred_language" name="preferred_language" required class="form-control">
+                                <option value="">Select language...</option>
+                                {% for language in languages %}
+                                <option value="{{ language }}">{{ language }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-icon">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                        </div>
+
+                        <div class="info-box">
+                            <i class="fas fa-info-circle"></i>
+                            <p>You're all set! Click "Get Recommendation" to receive your personalized course suggestion based on your preferences.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Navigation -->
+                <div class="form-navigation">
+                    <button type="button" class="btn-nav btn-nav-prev" id="prevBtn" style="display: none;">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <button type="button" class="btn-nav btn-nav-next" id="nextBtn">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button type="submit" class="btn-nav btn-submit" id="submitBtn" style="display: none;">
+                        <i class="fas fa-magic"></i> Get Recommendation
+                    </button>
+                </div>
+            </form>
+
+            <!-- Stats -->
+            <div class="form-stats">
+                <div class="stat-item">
+                    <div class="stat-number">5000+</div>
+                    <div class="stat-text">Training Samples</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-text">Accuracy</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50+</div>
+                    <div class="stat-text">Courses</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">10+</div>
+                    <div class="stat-text">Categories</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

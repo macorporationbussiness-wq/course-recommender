@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Your Recommendation - Course Recommender{% endblock %}
+
+{% block content %}
+<div class="result-page">
+    <!-- Success Banner -->
+    <section class="success-banner">
+        <div class="success-overlay"></div>
+        <div class="success-content">
+            <div class="success-animation">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1>Perfect Match Found!</h1>
+            <p>We've found the ideal course for you based on your preferences</p>
+        </div>
+    </section>
+
+    <!-- Result Container -->
+    <section class="result-wrapper">
+        <div class="result-container">
+            <!-- Main Recommendation Card -->
+            <div class="recommendation-hero">
+                <div class="course-badge">
+                    <i class="fas fa-trophy"></i>
+                    <span>AI RECOMMENDED</span>
+                </div>
+                
+                <div class="course-card-main">
+                    <h2 class="course-title">{{ recommendation }}</h2>
+                    
+                    {% if confidence != "N/A" %}
+                    <div class="confidence-section">
+                        <div class="confidence-header">
+                            <span>Match Confidence</span>
+                            <span class="confidence-percentage">{{ confidence }}%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-progress" style="width: {{ confidence }}%">
+                                <span class="progress-label" style="opacity: {{ [1, (confidence / 100)] | max }}">Very High Match</span>
+                            </div>
+                        </div>
+                        <p class="confidence-text">
+                            Our AI engine is {{ confidence }}% confident this course is the perfect fit for you!
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <div class="course-actions">
+                        <button class="action-btn action-btn-primary" onclick="saveRecommendation()">
+                            <i class="fas fa-heart"></i>
+                            Save Course
+                        </button>
+                        <button class="action-btn action-btn-secondary" onclick="shareResult()">
+                            <i class="fas fa-share-alt"></i>
+                            Share Result
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Your Profile Summary -->
+            <div class="profile-summary">
+                <h3 class="summary-title">
+                    <i class="fas fa-user-check"></i>
+                    Your Profile Summary
+                </h3>
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <div class="profile-icon" style="background: linear-gradient(135deg, #667EEA, #764BA2);">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="profile-content">
+                            <p class="profile-label">Interests</p>
+                            <p class="profile-value">{{ user_input.interests }}</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-item">
+                        <div class="profile-icon" style="background: linear-gradient(135deg, #F093FB, #F5576C);">
+                            <i class="fas fa-list"></i>
+                        </div>
+                        <div class="profile-content">
+                            <p class="profile-label">Category</p>
+                            <p class="profile-value">{{ user_input.category }}</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-item">
+                        <div class="profile-icon" style="background: linear-gradient(135deg, #4FACFE, #00F2FE);">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="profile-content">
+                            <p class="profile-label">Difficulty</p>
+                            <p class="profile-value">{{ user_input.preferred_difficulty }}</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-item">
+                        <div class="profile-icon" style="background: linear-gradient(135deg, #FA709A, #FEE140);">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="profile-content">
+                            <p class="profile-label">Experience</p>
+                            <p class="profile-value">{{ user_input.past_experience }}</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-item">
+                        <div class="profile-icon" style="background: linear-gradient(135deg, #30CFD0, #330867);">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="profile-content">
+                            <p class="profile-label">Language</p>
+                            <p class="profile-value">{{ user_input.preferred_language }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Why This Course -->
+            <div class="why-section">
+                <h3 class="why-title">
+                    <i class="fas fa-lightbulb"></i>
+                    Why This Course?
+                </h3>
+                <div class="why-content">
+                    <p>This course recommendation was generated by our advanced AI machine learning model trained on thousands of successful course-learner matches. The algorithm analyzed your:</p>
+                    <ul class="why-list">
+                        <li><i class="fas fa-check"></i> Personal interests and learning goals</li>
+                        <li><i class="fas fa-check"></i> Preferred difficulty level and learning pace</li>
+                        <li><i class="fas fa-check"></i> Relevant experience and background</li>
+                        <li><i class="fas fa-check"></i> Language preference for instruction</li>
+                        <li><i class="fas fa-check"></i> Category alignment with your career path</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="next-steps">
+                <h3 class="steps-title">
+                    <i class="fas fa-tasks"></i>
+                    Next Steps
+                </h3>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h4>Explore Course</h4>
+                        <p>Learn more about the recommended course details and curriculum</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h4>Check Prerequisites</h4>
+                        <p>Review any prerequisites to ensure you're ready to start</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h4>Enroll Now</h4>
+                        <p>Begin your learning journey and track your progress</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="result-navigation">
+                <a href="{{ url_for('home') }}" class="nav-btn nav-btn-primary">
+                    <i class="fas fa-redo"></i>
+                    Get Another Recommendation
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+function saveRecommendation() {
+    alert('✓ Course saved to your wishlist!');
+}
+
+function shareResult() {
+    const text = `I got the recommendation: {{ recommendation }} based on my learning preferences! Check out this AI-powered course recommender!`;
+    if (navigator.share) {
+        navigator.share({
+            title: 'Course Recommendation',
+            text: text
+        });
+    } else {
+        alert(text);
+    }
+}
+</script>
+
+{% endblock %}
